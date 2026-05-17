@@ -1,111 +1,75 @@
 import { TennisGame } from './TennisGame';
 
-export class TennisGame6 implements TennisGame {
-  private player2Name : string;
-  private player1Name : string;
-  private player1Score: number;
-  private player2Score: number;
+const POINT_LABELS = ['Love', 'Fifteen', 'Thirty', 'Forty'];
+const WINNING_SCORE = 4;
 
-  constructor(player1Name: string, player2Name: string) {
-    this.player1Name = player1Name;
-    this.player2Name = player2Name;
-    this.player1Score = 0;
-    this.player2Score = 0;
+export class TennisGame6 implements TennisGame {
+  private player1Score = 0;
+  private player2Score = 0;
+
+  constructor(
+    private readonly player1Name: string,
+    private readonly player2Name: string,
+  ) {}
+
+  wonPoint(playerName: string): void {
+    if (playerName === this.player1Name) {
+      this.player1Score += 1;
+    } else if (playerName === this.player2Name) {
+      this.player2Score += 1;
+    }
   }
 
   getScore(): string {
-    let result: string;
-
-    if (this.player1Score == this.player2Score)
-    {
-      // tie score
-      let tieScore: string;
-      switch (this.player1Score)
-      {
-        case 0:
-          tieScore = "Love-All";
-          break;
-        case 1:
-          tieScore = "Fifteen-All";
-          break;
-        case 2:
-          tieScore = "Thirty-All";
-          break;
-        default:
-          tieScore = "Deuce";
-          break;
-      }
-
-      result = tieScore;
+    if (this.isTiedScore()) {
+      return this.tieScore();
     }
-    else if (this.player1Score >= 4 || this.player2Score >= 4)
-    {
-      // end-game score
-      let endGameScore: string;
-
-      if (this.player1Score - this.player2Score == 1) {
-        endGameScore = "Advantage " + this.player1Name;
-      } else if (this.player1Score - this.player2Score == -1) {
-        endGameScore = "Advantage " + this.player2Name;
-      } else if (this.player1Score - this.player2Score >= 2) {
-        endGameScore = "Win for " + this.player1Name;
-      } else {
-        endGameScore = "Win for " + this.player2Name;
-      }
-
-      result = endGameScore;
+    if (this.isGamePoint()) {
+      return this.gamePointScore();
     }
-    else
-    {
-      // regular score
-      let regularScore: string;
-
-      let score1: string;
-
-      switch (this.player1Score) {
-        case 0:
-          score1 = "Love";
-          break;
-        case 1:
-          score1 = "Fifteen";
-          break;
-        case 2:
-          score1 = "Thirty";
-          break;
-        default:
-          score1 = "Forty";
-          break;
-      }
-
-      let score2: string;
-      switch (this.player2Score) {
-        case 0:
-          score2 = "Love";
-          break;
-        case 1:
-          score2 = "Fifteen";
-          break;
-        case 2:
-          score2 = "Thirty";
-          break;
-        default:
-          score2 = "Forty";
-          break;
-      }
-
-      regularScore = score1 + "-" + score2;
-
-      result = regularScore;
-    }
-
-    return result;
-
+    return this.regularScore();
   }
 
-  wonPoint(playerName: string): void {
-    if (playerName === 'player1')
-      this.player1Score += 1;
-    else
-      this.player2Score += 1;
+  private isTiedScore(): boolean {
+    return this.player1Score === this.player2Score;
+  }
+
+  private isGamePoint(): boolean {
+    return this.player1Score >= WINNING_SCORE || this.player2Score >= WINNING_SCORE;
+  }
+
+  private tieScore(): string {
+    switch (this.player1Score) {
+      case 0:
+        return 'Love-All';
+      case 1:
+        return 'Fifteen-All';
+      case 2:
+        return 'Thirty-All';
+      default:
+        return 'Deuce';
+    }
+  }
+
+  private gamePointScore(): string {
+    const scoreDifference = this.player1Score - this.player2Score;
+    if (scoreDifference === 1) {
+      return `Advantage ${this.player1Name}`;
+    }
+    if (scoreDifference === -1) {
+      return `Advantage ${this.player2Name}`;
+    }
+    if (scoreDifference >= 2) {
+      return `Win for ${this.player1Name}`;
+    }
+    return `Win for ${this.player2Name}`;
+  }
+
+  private regularScore(): string {
+    return `${this.pointLabel(this.player1Score)}-${this.pointLabel(this.player2Score)}`;
+  }
+
+  private pointLabel(score: number): string {
+    return POINT_LABELS[score];
   }
 }

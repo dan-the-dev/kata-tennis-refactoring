@@ -33,6 +33,19 @@ describe('TennisGame', function () {
         checkScore(new TennisGame1('player1', 'player2'), player1Score, player2Score, expectedScore);
       });
     });
+
+    it('uses custom player names for advantage and win', function () {
+      const game = new TennisGame1('Roger', 'Rafa');
+      for (let i = 0; i < 4; i++) {
+        game.wonPoint('Roger');
+      }
+      for (let i = 0; i < 3; i++) {
+        game.wonPoint('Rafa');
+      }
+      expect(game.getScore()).to.equal('Advantage Roger');
+      game.wonPoint('Roger');
+      expect(game.getScore()).to.equal('Win for Roger');
+    });
   });
 
   describe('TennisGame2', function () {
@@ -72,6 +85,19 @@ describe('TennisGame', function () {
       it(`scores ${player1Score}:${player2Score} as ${expectedScore}`, function () {
         checkScore(new TennisGame6('player1', 'player2'), player1Score, player2Score, expectedScore);
       });
+    });
+
+    it('uses custom player names for advantage and win', function () {
+      const game = new TennisGame6('Roger', 'Rafa');
+      for (let i = 0; i < 4; i++) {
+        game.wonPoint('Roger');
+      }
+      for (let i = 0; i < 3; i++) {
+        game.wonPoint('Rafa');
+      }
+      expect(game.getScore()).to.equal('Advantage Roger');
+      game.wonPoint('Roger');
+      expect(game.getScore()).to.equal('Win for Roger');
     });
   });
 
